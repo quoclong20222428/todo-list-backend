@@ -36,7 +36,7 @@ All commands below must be run from the **backend project directory**
 npm test
 ```
 
-Equivalent to `vitest run`. Executes all 15 test suites (B01–B15) once and
+Equivalent to `vitest run`. Executes all 22 test suites (B01–B22) once and
 exits with a non-zero code if any test fails.
 
 ### Run an individual test file
@@ -68,6 +68,13 @@ started even for a single-file run.
 | B13 | `src/tests/b13.responseShape.test.js` |
 | B14 | `src/tests/b14.errorPaths.test.js` |
 | B15 | `src/tests/b15.dataIntegrity.test.js` |
+| B16 | `src/tests/b16.utcBoundary.test.js` |
+| B17 | `src/tests/b17.tzIndependence.test.js` |
+| B18 | `src/tests/b18.health.test.js` |
+| B19 | `src/tests/b19.db.test.js` |
+| B20 | `src/tests/b20.server.test.js` |
+| B21 | `src/tests/b21.controllerError.test.js` |
+| B22 | `src/tests/b22.serverCoverage.test.js` |
 
 ### Watch mode (re-runs on file save)
 
@@ -78,10 +85,14 @@ npm run test:watch
 Equivalent to `vitest` (interactive watch). Vitest re-runs affected tests
 whenever a source or test file changes. Press `q` to quit.
 
-### Reserved for Phase 3 — Coverage reporting
+### Coverage reporting
 
-> `npm run test:coverage` is **not yet implemented**. Coverage configuration
-> will be added in a future phase without changing test assertions.
+```powershell
+npm run test:coverage
+```
+
+Generates text output plus HTML, LCOV, and JSON summary reports in `coverage/`.
+The V8 provider includes `src/**/*.js` and excludes `src/tests/**`.
 
 ---
 
@@ -103,7 +114,7 @@ ever made.
 | `disconnectTestDB()` (each suite `afterAll`) | Closes the Mongoose connection after the suite finishes. |
 | `globalSetup teardown` (once per run) | Stops the in-memory MongoDB server and releases its port. |
 
-All 15 suites run **sequentially in a single process** (`fileParallelism: false`,
+All 22 suites run **sequentially in a single process** (`fileParallelism: false`,
 `sequence.concurrent: false`), so they safely share one `MongoMemoryServer`
 instance and one Mongoose connection without race conditions.
 
@@ -127,7 +138,8 @@ Tests bypass real Clerk JWT validation using two approaches:
 | Suite | Approach |
 |-------|----------|
 | **B01** | Builds its own minimal Express app with an inline `mockRequireAuth()` middleware that rejects requests without an `Authorization` header (→ 401). Tests the route-wiring contract, not Clerk SDK behaviour. |
-| **B02–B15** | Uses `createTestApp()` from `src/tests/helpers/createTestApp.js`, which mounts a `testAuthMiddleware`. This middleware reads the `X-Test-User-Id` request header and injects `req.auth.userId`. Requests without the header receive 401. |
+| **B02–B21** | Uses `createTestApp()` from `src/tests/helpers/createTestApp.js`, which mounts a `testAuthMiddleware`. This middleware reads the `X-Test-User-Id` request header and injects `req.auth.userId`. Requests without the header receive 401. |
+| **B22** | Imports the production server with the real task router and mocks only the `@clerk/express` SDK boundary to provide authenticated or unauthenticated request context. |
 
 **How to pass the auth header in Supertest:**
 
